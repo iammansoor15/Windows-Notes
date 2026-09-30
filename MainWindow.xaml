@@ -115,6 +115,7 @@
                          VirtualizingPanel.ScrollUnit="Pixel"
                          ItemContainerStyle="{StaticResource NoteListItemStyle}"
                          FocusVisualStyle="{x:Null}"
+                         PreviewMouseRightButtonDown="NotesList_PreviewMouseRightButtonDown"
                          SelectionChanged="NotesList_SelectionChanged">
                     <ListBox.ContextMenu>
                         <ContextMenu>

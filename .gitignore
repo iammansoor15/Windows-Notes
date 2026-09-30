@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+publish/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# Node (in case)
+node_modules/
+
+# Logs / OS
+*.log
+Thumbs.db
+.DS_Store

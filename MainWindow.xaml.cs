@@ -158,6 +158,20 @@ public partial class MainWindow : Window
         NoteCountText.Text = _notesView.Count.ToString();
     }
 
+    private void NotesList_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        DependencyObject? current = e.OriginalSource as DependencyObject;
+        while (current != null)
+        {
+            if (current is ListBoxItem item)
+            {
+                item.IsSelected = true;
+                return;
+            }
+            current = VisualTreeHelper.GetParent(current);
+        }
+    }
+
     private void NotesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         SaveSelectedNote();
@@ -230,6 +244,9 @@ public partial class MainWindow : Window
     {
         if (_selectedNote == null) return;
 
+        // Temporarily commented out confirmation dialog as requested for fast note deletion.
+        // Uncomment below block to revert back to dialog box confirmation:
+        /*
         var dialog = new ConfirmationDialog(
             "Delete Note?",
             $"Delete \"{_selectedNote.Title}\"?\n\nThis action cannot be undone.");
@@ -237,6 +254,7 @@ public partial class MainWindow : Window
         dialog.ShowDialog();
 
         if (!dialog.IsConfirmed) return;
+        */
 
         _autoSaveTimer.Stop();
         var toDelete = _selectedNote;
