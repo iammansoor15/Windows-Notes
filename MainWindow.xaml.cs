@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
 using NotesApp.Helpers;
 using NotesApp.Models;
 using NotesApp.Services;
@@ -43,7 +44,11 @@ public partial class MainWindow : Window
         _autoSaveTimer.Tick += (_, _) =>
         {
             _autoSaveTimer.Stop();
-            SaveSelectedNote();
+            var codeMode = CodeWorkspaceTab?.IsChecked == true;
+            if (codeMode)
+                SaveCodeWorkspace();
+            else
+                SaveSelectedNote();
             UpdateMeta();
             ShowSavedIndicator();
         };
@@ -69,7 +74,41 @@ public partial class MainWindow : Window
         if (_notes.Count > 0)
             NotesList.SelectedItem = _notesView.Cast<Note>().FirstOrDefault();
 
-        CodeWorkspaceBox.Text = App.CodeWorkspace.Load();
+        var codeContent = App.CodeWorkspace.Load();
+        CodeEditor.Text = codeContent;
+        CodeEditor.TextChanged += CodeEditor_TextChanged;
+        CodeEditor.PreviewMouseRightButtonDown += CodeEditor_PreviewMouseRightButtonDown;
+    }
+
+    private void CodeEditor_TextChanged(object? sender, EventArgs e)
+    {
+        _autoSaveTimer.Stop();
+        _autoSaveTimer.Start();
+    }
+
+    private void CodeEditor_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var contextMenu = new ContextMenu { PlacementTarget = CodeEditor };
+        var deleteItem = new MenuItem { Header = "Clear" };
+        deleteItem.Style = (Style)FindResource("DangerMenuItemStyle");
+        deleteItem.Click += (s, args) => DeleteCodeContent();
+        contextMenu.Items.Add(deleteItem);
+        contextMenu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private void DeleteCodeContent()
+    {
+        var dialog = new ConfirmationDialog(
+            "Clear Code?",
+            "Clear all code?\n\nThis action cannot be undone.");
+        dialog.Owner = this;
+        dialog.ShowDialog();
+
+        if (!dialog.IsConfirmed) return;
+
+        if (CodeEditor != null) CodeEditor.Text = string.Empty;
+        SaveCodeWorkspace();
     }
 
     // ----- Window chrome -----
@@ -125,6 +164,7 @@ public partial class MainWindow : Window
 
         _selectedNote = NotesList.SelectedItem as Note;
         LoadNoteIntoEditor(_selectedNote);
+        UpdateMainPanelVisibility();
     }
 
     private void LoadNoteIntoEditor(Note? note)
@@ -182,18 +222,21 @@ public partial class MainWindow : Window
         TitleBox.SelectAll();
     }
 
-    private void DeleteNote_Click(object sender, RoutedEventArgs e)
+    private void DeleteNote_Click(object sender, RoutedEventArgs e) => DeleteSelectedNote();
+
+    private void DeleteNoteContext_Click(object sender, RoutedEventArgs e) => DeleteSelectedNote();
+
+    private void DeleteSelectedNote()
     {
         if (_selectedNote == null) return;
 
-        var result = MessageBox.Show(
-            $"Delete \"{_selectedNote.Title}\"? This cannot be undone.",
-            "Delete Note",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
+        var dialog = new ConfirmationDialog(
+            "Delete Note?",
+            $"Delete \"{_selectedNote.Title}\"?\n\nThis action cannot be undone.");
+        dialog.Owner = this;
+        dialog.ShowDialog();
 
-        if (result != MessageBoxResult.Yes) return;
+        if (!dialog.IsConfirmed) return;
 
         _autoSaveTimer.Stop();
         var toDelete = _selectedNote;
@@ -201,6 +244,7 @@ public partial class MainWindow : Window
         App.Notes.Delete(toDelete);
         _notes.Remove(toDelete);
         UpdateNoteCount();
+        UpdateMainPanelVisibility();
 
         if (NotesList.SelectedItem == null && _notesView.Count > 0)
             NotesList.SelectedItem = _notesView.Cast<Note>().FirstOrDefault();
@@ -230,13 +274,13 @@ public partial class MainWindow : Window
         _autoSaveTimer.Start();
     }
 
-    private void CodeWorkspaceBox_TextChanged(object sender, TextChangedEventArgs e)
+
+    private void SaveCodeWorkspace()
     {
-        _autoSaveTimer.Stop();
-        _autoSaveTimer.Start();
+        var codeContent = CodeEditor?.Text ?? string.Empty;
+        App.CodeWorkspace.Save(codeContent);
     }
 
-    private void SaveCodeWorkspace() => App.CodeWorkspace.Save(CodeWorkspaceBox.Text);
 
     // ----- Sidebar workspace tabs (Note / Code) -----
 
@@ -245,18 +289,48 @@ public partial class MainWindow : Window
 
     private void ApplySidebarWorkspace()
     {
-        if (NotesSearchPanel == null || CodeWorkspaceView == null) return;
+        if (NotesSearchPanel == null) return;
 
         var codeMode = CodeWorkspaceTab.IsChecked == true;
+
+        // Control sidebar visibility
         NotesSearchPanel.Visibility = codeMode ? Visibility.Collapsed : Visibility.Visible;
         NotesHeaderPanel.Visibility = codeMode ? Visibility.Collapsed : Visibility.Visible;
         NotesList.Visibility = codeMode ? Visibility.Collapsed : Visibility.Visible;
-        CodeWorkspaceView.Visibility = codeMode ? Visibility.Visible : Visibility.Collapsed;
 
-        if (!codeMode)
+        // Update main panel based on mode and selection
+        UpdateMainPanelVisibility();
+
+        // Focus appropriate editor
+        if (codeMode && CodeEditor != null)
+        {
+            CodeEditor.Focus();
+        }
+        else if (Editor != null && _selectedNote != null)
+        {
             Editor.Focus();
+        }
+    }
+
+    private void UpdateMainPanelVisibility()
+    {
+        var codeMode = CodeWorkspaceTab?.IsChecked == true;
+        var noteSelected = _selectedNote != null;
+
+        if (codeMode)
+        {
+            // Code mode: show code editor, hide everything else
+            CodeEditorPanel.Visibility = Visibility.Visible;
+            EditorPanel.Visibility = Visibility.Collapsed;
+            EmptyStatePanel.Visibility = Visibility.Collapsed;
+        }
         else
-            CodeWorkspaceBox.Focus();
+        {
+            // Note mode: show editor if selected, otherwise show empty state
+            CodeEditorPanel.Visibility = Visibility.Collapsed;
+            EditorPanel.Visibility = noteSelected ? Visibility.Visible : Visibility.Collapsed;
+            EmptyStatePanel.Visibility = noteSelected ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
 
     private void OpenCodeWindow(Paragraph? target)

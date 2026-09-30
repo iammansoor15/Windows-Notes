@@ -1,0 +1,61 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="paperGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f5f5f5;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" fill="url(#bgGradient)" rx="50"/>
+
+  <!-- Shadow effect -->
+  <filter id="shadow">
+    <feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity="0.3"/>
+  </filter>
+
+  <!-- Notebook/Paper -->
+  <rect x="50" y="40" width="156" height="180" fill="url(#paperGradient)" rx="12" filter="url(#shadow)"/>
+
+  <!-- Paper border -->
+  <rect x="50" y="40" width="156" height="180" fill="none" stroke="#ddd" stroke-width="2" rx="12"/>
+
+  <!-- Spiral binding on left -->
+  <circle cx="65" cy="60" r="4" fill="#667eea" opacity="0.7"/>
+  <circle cx="65" cy="80" r="4" fill="#667eea" opacity="0.7"/>
+  <circle cx="65" cy="100" r="4" fill="#667eea" opacity="0.7"/>
+  <circle cx="65" cy="120" r="4" fill="#667eea" opacity="0.7"/>
+  <circle cx="65" cy="140" r="4" fill="#667eea" opacity="0.7"/>
+  <circle cx="65" cy="160" r="4" fill="#667eea" opacity="0.7"/>
+  <circle cx="65" cy="180" r="4" fill="#667eea" opacity="0.7"/>
+
+  <!-- Binding bar -->
+  <rect x="55" y="55" width="10" height="140" fill="none" stroke="#667eea" stroke-width="1" opacity="0.5"/>
+
+  <!-- Text lines (writing) -->
+  <line x1="85" y1="70" x2="180" y2="70" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  <line x1="85" y1="85" x2="190" y2="85" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="85" y1="98" x2="175" y2="98" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+
+  <line x1="85" y1="120" x2="190" y2="120" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  <line x1="85" y1="135" x2="180" y2="135" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="85" y1="148" x2="170" y2="148" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+
+  <line x1="85" y1="170" x2="185" y2="170" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  <line x1="85" y1="185" x2="140" y2="185" stroke="#666" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Pen icon in corner -->
+  <g transform="translate(200, 215)">
+    <!-- Pen tip -->
+    <polygon points="0,15 -6,0 6,0" fill="#764ba2"/>
+    <!-- Pen body -->
+    <rect x="-3" y="0" width="6" height="12" fill="#667eea" rx="2"/>
+    <!-- Pen cap -->
+    <rect x="-4" y="12" width="8" height="4" fill="#764ba2" rx="1"/>
+  </g>
+</svg>

@@ -21,8 +21,8 @@
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#EAE6FD" />
     <LinearGradientBrush x:Key="GradientAccentBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#6C5CE7" Offset="0" />
-        <GradientStop Color="#9B59F0" Offset="1" />
+        <GradientStop Color="#1F27B7" Offset="0" />
+        <GradientStop Color="#2D3BA0" Offset="1" />
     </LinearGradientBrush>
 
     <SolidColorBrush x:Key="HoverBrush" Color="#E2E5EE" />
